@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Rumowisko</title>
+<meta name="claude:search" content="Gra 3D w przeglądarce: burzenie miasta wyrzutnią rakiet w widoku z pierwszej osoby. Gracz stoi na słonecznym skrzyżowaniu i rozbija na kawałki osiem budynków, między innymi hotel, kino i wieżę zegarową, które walą się po utracie podpór. Jeżdżą auta i tramwaje, a przechodnie uciekają cali i zdrowi. Ma pył, ogień, hałdy gruzu, laser tnący, ładunki, chwytak, leje w ziemi, zwolnione tempo i powtórkę. Symulator destrukcji, demolition sandbox, na telefon i komputer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Stencil:wght@800&family=Limelight&display=swap" rel="stylesheet">
+<style>
+:root{--am:#ffb02e;--ink:#17140f;--pa:#f6efe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fa3bd;color:var(--pa);font:600 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--am);outline-offset:3px}
+#load,#start{position:fixed;inset:0;display:flex;flex-direction:column;z-index:5}
+#load{align-items:center;justify-content:center;background:#8fa3bd;color:var(--ink);padding:24px;text-align:center}
+#loadbar{width:min(280px,70vw);height:6px;background:#17140f33;margin-top:12px}#loadbar i{display:block;height:100%;width:3%;background:var(--ink)}
+#start{justify-content:flex-end;padding:22px clamp(20px,6vw,72px) clamp(26px,7vh,64px);background:linear-gradient(0deg,#120d08e8 0%,#120d0899 34%,#120d0800 66%)}
+h1{font:800 clamp(66px,17vw,190px)/.82 "Big Shoulders Stencil","Barlow Condensed",sans-serif;margin:0 0 14px -4px;letter-spacing:-.01em;color:var(--pa);text-shadow:0 3px 30px #0007}
+#start p{margin:0 0 18px;max-width:34em;font-weight:500;font-size:19px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#go{border:0;background:var(--am);color:var(--ink);font-weight:700;font-size:26px;padding:12px 38px 14px;border-radius:4px}#go:hover{background:#ffc25c}
+#start select{background:#0006;border:1px solid #fff5;border-radius:4px;padding:10px 12px;font-size:17px;min-height:46px}#start option{color:#111}
+.keys{margin-top:18px!important;font-size:16px!important;opacity:.9}
+kbd{font:600 13px "Barlow Condensed",sans-serif;background:#f6efe0;color:#17140f;border-radius:3px;padding:1px 6px;margin:0 2px 0 8px}kbd:first-child{margin-left:0}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}.play #hud{opacity:1}
+#hud button{pointer-events:auto}
+#goal{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;width:min(230px,46vw);text-shadow:0 1px 4px #000a}
+#goal div{display:flex;justify-content:space-between;gap:10px}#goal span:last-child{font-weight:700}
+#track{height:4px;background:#0006;margin-top:4px}#bar{display:block;height:100%;width:0;background:var(--am)}
+#goal small{font-weight:500;font-size:15px;opacity:.92}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px}#cross path{stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 1px #000)}
+#msg{position:absolute;left:0;right:0;top:17%;text-align:center;opacity:0;transform:translateY(8px);transition:.35s;text-shadow:0 2px 14px #000b;padding:0 16px}#msg.on{opacity:1;transform:none}#msg b{display:block;font:800 clamp(38px,8vw,80px)/.95 "Big Shoulders Stencil","Barlow Condensed",sans-serif}#msg span{font-size:21px}
+#top{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}
+.ic{width:46px;height:46px;border-radius:50%;border:0;background:#14100bb0;display:grid;place-items:center;padding:0}.ic svg{width:23px;height:23px;fill:none;stroke:var(--pa);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic.on{background:var(--am)}.ic.on svg{stroke:var(--ink)}#snd.off svg .w{display:none}
+#act{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));display:none}
+#fire{position:absolute;right:0;bottom:0;width:88px;height:88px;border-radius:50%;border:3px solid #fff9;background:#c8321ed0;display:grid;place-items:center}#fire svg{width:40px;height:40px;fill:#fff}#fire:active{background:#ff5a35}
+#jump{position:absolute;right:100px;bottom:0;width:60px;height:60px}
+#tools{position:absolute;right:0;bottom:104px;display:flex;gap:8px}
+#det{position:absolute;right:50%;transform:translateX(50%);bottom:calc(196px + env(safe-area-inset-bottom));border:0;background:var(--am);color:var(--ink);border-radius:4px;font-weight:700;font-size:20px;padding:10px 20px}
+#stick{position:absolute;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid #fff6;background:#0002;opacity:0}#stick.on{opacity:1}#stick i{position:absolute;left:31px;top:31px;width:38px;height:38px;border-radius:50%;background:#fffb}
+#hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-weight:500;font-size:15px;text-shadow:0 1px 3px #000}
+#repl{position:absolute;left:0;right:0;bottom:26px;text-align:center;display:none;text-shadow:0 1px 5px #000;font-size:20px}
+.rep #goal,.rep #cross,.rep #hint,.rep #act,.rep #det,.rep #top{visibility:hidden}.rep #repl{display:block}
+@media(pointer:coarse){#act{display:block}#hint,.keys.k{display:none}}
+@media(pointer:fine){.keys.t{display:none}}
+@media(max-width:560px){#goal{width:calc(100vw - 240px)}}
+@media(max-width:420px){.ic{width:42px;height:42px}#top{gap:6px;right:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Widok gry"></canvas>
+<div id="load"><div>Ustawiam cegły na miejsca</div><div id="loadbar"><i></i></div></div>
+<div id="start" hidden>
+  <h1>Rumowisko</h1>
+  <p>Osiem budynków, ruchliwe skrzyżowanie, wyrzutnia i laser. Zabierz budynkowi podpory, a resztę zrobi grawitacja.</p>
+  <div class="row"><button id="go">Graj</button><label>Grafika <select id="qual"><option value="low">niska</option><option value="mid">średnia</option><option value="high">wysoka</option></select></label></div>
+  <p class="keys k"><kbd>W A S D</kbd>ruch<kbd>mysz</kbd>celuj i strzelaj<kbd>1 2 3 4</kbd>narzędzia<kbd>K</kbd>detonuj<kbd>Q</kbd>wolne tempo<kbd>R</kbd>powtórka<kbd>N</kbd>od nowa</p>
+  <p class="keys t">Lewy kciuk chodzi, prawy patrzy. Czerwony przycisk strzela.</p>
+</div>
+<div id="hud">
+  <div id="goal"><div><span id="bname">Hotel Bursztyn</span><span id="bpct">0%</span></div><div id="track"><i id="bar"></i></div><small>Strzały: <span id="shots">0</span> · Ewakuowani: <span id="evac">0</span></small></div>
+  <svg id="cross" viewBox="0 0 22 22"><path d="M11 2v5M11 15v5M2 11h5M15 11h5"/></svg>
+  <div id="msg" role="status"></div>
+  <div id="top">
+    <button class="ic" id="slow" aria-label="Wolne tempo" title="Wolne tempo (Q)"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13V8M9 2h6"/></svg></button>
+    <button class="ic" id="replay" aria-label="Powtórka" title="Powtórka (R)"><svg viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+    <button class="ic" id="new" aria-label="Od nowa" title="Od nowa (N)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button>
+    <button class="ic" id="snd" aria-label="Dźwięk" title="Dźwięk (M)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+  </div>
+  <button id="det" hidden>Detonuj (<b>0</b>)</button>
+  <div id="stick"><i></i></div>
+  <div id="act">
+    <div id="tools" role="group" aria-label="Narzędzia">
+      <button class="ic on" aria-label="Wyrzutnia"><svg viewBox="0 0 24 24"><path d="M8.500 12.500C10.500 7 14.500 4 20 4c0 5.500-3 9.500-8.500 11.500zM8.500 12.500L4 13l3.500-4H10M11.500 15.500L11 20l4-3.500V14M6.500 17.500L4 20"/><circle cx="15" cy="9" r="1.300"/></svg></button>
+      <button class="ic" aria-label="Laser"><svg viewBox="0 0 24 24"><path d="M3 12h10M17 12h4M15 7l1.500 2.500M15 17l1.500-2.500M19 6l-1 2M19 18l-1-2"/><circle cx="15.500" cy="12" r="1.500"/></svg></button>
+      <button class="ic" aria-label="Ładunki"><svg viewBox="0 0 24 24"><circle cx="10" cy="14.500" r="6"/><path d="M14.300 10.200L16 8.500M16 8.500c.5-2.500 2-3.500 4-3M7 14.500a3 3 0 0 1 3-3"/></svg></button>
+      <button class="ic" aria-label="Chwytak"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 8c-4 0-7 3-7 7l3 5M12 8c4 0 7 3 7 7l-3 5M9 13h6"/></svg></button>
+    </div>
+    <button id="jump" class="ic" aria-label="Skok"><svg viewBox="0 0 24 24"><path d="M6 14l6-7 6 7M6 19h12"/></svg></button>
+    <button id="fire" aria-label="Strzał"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6 6.300-1.500-4 5 4.500 4.500-6.400-.7L12 22l-2.600-6.700-6.400.7L7.500 11.500l-4-5L9.800 8z"/></svg></button>
+  </div>
+  <div id="hint"><kbd>1</kbd>wyrzutnia<kbd>2</kbd>laser<kbd>3</kbd>ładunki<kbd>K</kbd>detonuj<kbd>4</kbd>chwytak<kbd>Q</kbd>wolne tempo<kbd>R</kbd>powtórka<kbd>N</kbd>od nowa</div>
+  <div id="repl">Powtórka. Dotknij lub kliknij, żeby wrócić.</div>
+</div>
+<script type="module" src="js/gra.js"></script>
+</body>
+</html>
